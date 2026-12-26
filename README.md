@@ -51,7 +51,7 @@ $U = -G \sum_{i<j} \frac{m_i m_j}{\sqrt{\lvert \mathbf{r}_i - \mathbf{r}_j \rver
 
 Here, we sum over $i<j$ in order to prevent counting the same interaction twice.
 
-In our simulation, we will use $\epsilon=0.01$ and $G=1$.
+In our simulation, we will use $\epsilon=0.001$ and $G=1$.
 
 ### Numerical Integration Methods
 
