@@ -1,5 +1,10 @@
 # N-Body Star Cluster Simulation
 
+**Author:** Olivier Lasek 
+
+Mathematics student at King's College London. 
+##
+
 This is a project I've been working on to simulate star clusters you see in space. I've combined mathematical models and used numerical techniques to model long-term simulations of star clusters and I will try to investigate how well these models hold up to actually simulating real-life star clusters.
 
 ## Physical + Mathematical model
