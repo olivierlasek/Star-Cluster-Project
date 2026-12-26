@@ -7,9 +7,17 @@ Mathematics student at King's College London.
 
 This is a project I've been working on to simulate star clusters you see in space. I've combined mathematical models and used numerical techniques to model long-term simulations of star clusters and I will try to investigate how well these models hold up to actually simulating real-life star clusters.
 
+## The Code
+
+Before I dive into the maths, I'd like to quickly mention the code. 
+
+I've done a lot of work to optimise it using *numpy* and you can look at it for yourself in `functions.py`. It was a lot of work of linear algebra and using multi-dimensional arrays, but in general, instead of working with each star's positions/velocity individually, I've coupled everything into a $N \times 3$ array (where $N$ is the num. of stars) and when calculating the foce you get a 3 dimensional array to account for all the pairwise combinations! 
+
+Anyways, thought it deserved a bit of a mention, so let's get into the stuff I find more interesting! 
+
 ## Physical + Mathematical model
 
-This is the part I like! In the code I've modelled the stars and their positions/velocities/etc. as numpy arrays (for optimisation reasons of course) but for now we'll focus on each star's individual position as a vector.
+This is the part I like! In the code I've modelled the stars and their positions/velocities/etc. as numpy arrays as mentioned above, but for now we'll focus on each star's individual position as a vector. 
 
 ### Newtonian Gravity
 
@@ -194,7 +202,7 @@ $$
 q=\frac{v}{v_{\mathrm{esc}}}
 $$
 
-This is a normalization because we require $v<v_{\mathrm{esc}}(r)$.
+This is a normalisation because we require $v<v_{\mathrm{esc}}(r)$.
 
 For an isotropic Plummer model, the probability density of $q$ is proportional to:
 
@@ -344,3 +352,26 @@ $$
 ![Figure of energy error against time](/StarClusterProj/fig4.png)
 
 Okay! So leapfrog integration is working well here. Energy seems to be very well conserved and doesn't exceed an error of 0.5%!
+
+## Conclusion
+
+It's so interesting that we can combine numerical methods, probability, and of course mechanics all into one! There are many improvements to make but the base of it looks really good! Perhaps, in the future, I'll run the simulation for more steps and larger $N$ to get more realistic results (See below), but this looks like a great base for more exploration with this. Some things were good such as the Energy error and consistent with the Plummer model but some things need improvement such as the Virial Ratio. 
+
+Let's move onto our limitations and future improvements. 
+
+## Limitations and Future Improvements
+
+- Let's get the most obvious out of the way: our $N$ is too small (and our simulation time). I don't have too much computational power but my code is quite optimised with numpy arrays so if someone has a more powerful computer or server, they'd have much better success than I. 
+- This one is more of a modelling choice but we chose to use Newtonian Gravity but with real stars in space, there's loads of gravity so General Relativity starts taking into effect. This one is not too big of a change in my opinion but something to bare in mind I suppose. 
+- Leapfrog works great but there are plenty of other integration methods to chose from which may work better in this case! We could even adapt $\Delta t$ so that it's smaller in more significant interactions or larger in less significant interactions. 
+- Positions and Mass distributions are independent which is not true in reality! Perhaps a new model which combines these two would be desired. This is also probably one of the reasons why many stars got flung out into space! 
+- Collect even more statistics... 
+
+##
+
+**Author:** Olivier Lasek 
+<br>
+* [**GitHub**](https://github.com/olivierlasek) 
+* [**LinkedIn**](https://www.linkedin.com/in/olivier-lasek)
+
+
