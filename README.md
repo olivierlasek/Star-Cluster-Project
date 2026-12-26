@@ -24,10 +24,7 @@ $$
 Which by Newton's law of universal gravitation:
 
 $$
-\mathbf F_i =
--G\sum_{\substack{j=1\\j\neq i}}^N
-\frac{m_im_j(\mathbf r_i-\mathbf r_j)}
-{|\mathbf r_i-\mathbf r_j|^3}
+\mathbf F_i =-G\sum_{\substack{j\neq i}}^N\frac{m_im_j(\mathbf r_i-\mathbf r_j)}{|\mathbf r_i-\mathbf r_j|^3}
 $$
 
 This is known in the business as the N-body problem and it has no analytical solution for $N\geq3$, which means we need to simulate it using numerical approaches.
@@ -45,19 +42,12 @@ $$
 So, our force equation becomes:
 
 $$
-\mathbf F_i =
--G\sum_{j\neq i}
-\frac{m_im_j(\mathbf r_i-\mathbf r_j)}
-{(|\mathbf r_i-\mathbf r_j|^2+\epsilon^2)^{3/2}}
+\mathbf F_i =-G\sum_{j\neq i}\frac{m_im_j(\mathbf r_i-\mathbf r_j)}{(|\mathbf r_i-\mathbf r_j|^2+\epsilon^2)^{3/2}}
 $$
 
 And, consequently, our potential equation becomes:
 
-$$
-U=-G\sum_{i<j}
-\frac{m_im_j}
-{\sqrt{|\mathbf r_i-\mathbf r_j|^2+\epsilon^2}}
-$$
+$U = -G \sum_{i<j} \frac{m_i m_j}{\sqrt{\lvert \mathbf{r}_i - \mathbf{r}_j \rvert^2 + \epsilon^2}}$
 
 Here, we sum over $i<j$ in order to prevent counting the same interaction twice.
 
@@ -73,28 +63,27 @@ This method works in three parts:
 
 #### First Kick: Update the velocity by a half-step
 
+
 $$
-\mathbf v_{n+\frac12}
-=
-\mathbf v_n+\frac{\Delta t}{2}\mathbf a_n
+\mathbf v_{n+\frac12}=\mathbf v_n+\frac{\Delta t}{2}\mathbf a_n
 $$
+
 
 #### Drift: Update the position using the half-step velocity
 
+
 $$
-\mathbf r_{n+1}
-=
-\mathbf r_n+\Delta t\mathbf v_{n+\frac12}
+\mathbf r_{n+1}=\mathbf r_n+\Delta t\mathbf v_{n+\frac12}
 $$
+
 
 #### Second Kick: Calculate the new acceleration and complete the velocity update
 
+
 $$
-\mathbf v_{n+1}
-=
-\mathbf v_{n+\frac12}
-+\frac{\Delta t}{2}\mathbf a_{n+1}
+\mathbf v_{n+1}=\mathbf v_{n+\frac12}+\frac{\Delta t}{2}\mathbf a_{n+1}
 $$
+
 
 This method has the useful property of being **symplectic**, meaning it preserves the underlying Hamiltonian structure of the system (a fancy way of saying the total energy in this case).
 
@@ -107,9 +96,7 @@ This is where things get interesting. Of course star clusters don't have random 
 The density profile is:
 
 $$
-\rho(r)=
-\frac{3M}{4\pi a^3}
-\left(1+\frac{r^2}{a^2}\right)^{-5/2}
+\rho(r)=\frac{3M}{4\pi a^3} \left(1+\frac{r^2}{a^2}\right)^{-5/2}
 $$
 
 where:
@@ -126,8 +113,7 @@ $$
 And dividing both sides by the mass $M$ normalises the distribution and importantly gives us a cumulative probability distribution:
 
 $$
-P(R\leq r)=
-\frac{r^3}{(r^2+a^2)^{3/2}}
+P(R\leq r)=\frac{r^3}{(r^2+a^2)^{3/2}}
 $$
 
 Now remember what we're looking for. We want to generate our positions with respect to the Plummer Model, so, we want to solve for $r$. We will use **Inverse Transform Sampling**:
@@ -145,9 +131,11 @@ r=\frac{au^{1/3}}{\sqrt{1-u^{2/3}}}
 $$
 
 Since we're working in spherical coordinates, we now generate random angles. There is no need to think too hard about this as our Plummer model is isotropic because everything is symmetrical. So:
+
 $$
 \mu=\cos\theta\sim\mathcal U(-1,1)
 $$
+
 $$
 \phi\sim\mathcal U(0,2\pi)
 $$
@@ -167,9 +155,11 @@ Now we simply just convert everything to Cartesian coordinates:
 $$
 x=r\sqrt{1-\mu^2}\cos\phi
 $$
+
 $$
 y=r\sqrt{1-\mu^2}\sin\phi
 $$
+
 $$
 z=r\mu
 $$
@@ -187,12 +177,14 @@ $$
 $$
 
 The escape velocity at radius $r$ is therefore:
+
 $$
 v_{\mathrm{esc}}(r)=
 \sqrt{\frac{2GM}{\sqrt{r^2+a^2}}}
 $$
 
 Now we use a dimensionless velocity variable:
+
 $$
 q=\frac{v}{v_{\mathrm{esc}}}
 $$
@@ -200,6 +192,7 @@ $$
 This is a normalization because we require $v<v_{\mathrm{esc}}(r)$.
 
 For an isotropic Plummer model, the probability density of $q$ is proportional to:
+
 $$
 \boxed{f(q)\propto q^2(1-q^2)^{7/2},\qquad 0\leq q\leq1}
 $$
@@ -210,11 +203,13 @@ The procedure is:
 1. Generate a candidate $q$ uniformly between 0 and 1.
 2. Generate a random number $y$ uniformly between 0 and 1.
 3. Accept the candidate if
+
 $$
 y<\frac{f(q)}{f_{\max}}
 $$
 
 where,
+
 $$
 f_{\max}=
 \frac{2}{9}\left(\frac{7}{9}\right)^{7/2}
@@ -223,6 +218,7 @@ $$
 4. Repeat until all velocities have been generated.
 
 Once you have sampled $q$, we calculate the speed:
+
 $$
 v=qv_{\mathrm{esc}}
 $$
@@ -250,9 +246,7 @@ This is based on the low- and high-mass slopes of the **Kroupa initial mass func
 The normalisation constants are chosen to ensure continuity at the break mass:
 
 $$
-A_1m_{\mathrm{break}}^{-1.3}
-=
-A_2m_{\mathrm{break}}^{-2.3}
+A_1m_{\mathrm{break}}^{-1.3}=A_2m_{\mathrm{break}}^{-2.3}
 $$
 
 Rearranging gives:
@@ -272,9 +266,7 @@ $$
 its integral between two mass limits is:
 
 $$
-\int_{m_1}^{m_2}Am^{-\alpha}\,dm
-=
-A\frac{m_2^{1-\alpha}-m_1^{1-\alpha}}{1-\alpha}
+\int_{m_1}^{m_2}Am^{-\alpha}\,dm=A\frac{m_2^{1-\alpha}-m_1^{1-\alpha}}{1-\alpha}
 $$
 
 These integrals are used to determine the probability of selecting each mass range.
@@ -298,7 +290,7 @@ Let's see the results!
 
 ### Figure of Star Trajectories
 
-![Figure of star trajectories](fig1.png)
+![Figure of star trajectories](/StarClusterProj/fig1.png)
 
 Here we can see that lots of the stars have flung out into space.
 
@@ -306,7 +298,7 @@ This may not look very good, and, to be honest it could be better but it's not a
 
 ### Figure of Star Cluster Density Evolution
 
-![Figure of star cluster density evolution](fig6.png)
+![Figure of star cluster density evolution](/StarClusterProj/fig6.png)
 
 Another way of seeing if our simulation is behaving properly is looking at the Virial Ratio at each step:
 
@@ -318,13 +310,13 @@ This ratio should be approximately $1$.
 
 ### Figure of Virial Ratio Evolution
 
-![Figure of virial ratio evolution](fig5.png)
+![Figure of virial ratio evolution](/StarClusterProj/fig5.png)
 
 So initially it's off to a good start but then it starts dipping below 1 as the time-steps increase.
 
 ### Figure of Average Speed against Average Radial Distance Relative to the Centre of Mass
 
-![Figure of average speed against average radial distance](fig3.png)
+![Figure of average speed against average radial distance](/StarClusterProj/fig3.png)
 
 This makes sense. An inverse relationship is expected since as the radial distance increases, the average speed should decrease. The spike at around $r=20$ is something interesting.
 
@@ -332,7 +324,7 @@ Now lets look at how well our simulation is conserving its energy:
 
 ### Figure of Energy against time
 
-![Figure of energy against time](fig2.png)
+![Figure of energy against time](/StarClusterProj/fig2.png)
 
 Things clearly make sense. When kinetic energy decreases, the speed obviously decreases which means that the radius from the COM must increase to compensate so Kinetic energy and Potential Energy have negative feedback shown here.
 
@@ -344,6 +336,6 @@ $$
 
 ### Figure of Energy error against time
 
-![Figure of energy error against time](fig4.png)
+![Figure of energy error against time](/StarClusterProj/fig4.png)
 
 Okay! So leapfrog integration is working well here. Energy seems to be very well conserved and doesn't exceed an error of 0.5%!
